@@ -1,0 +1,40 @@
+app:
+  name: "FEDGUARD AI"
+  version: "0.1.0"
+  env: "development"
+  api_prefix: "/api/v1"
+
+federated:
+  num_rounds: 10
+  min_fit_clients: 3
+  min_evaluate_clients: 3
+  min_available_clients: 3
+  fraction_fit: 1.0
+  fraction_evaluate: 1.0
+  differential_privacy:
+    enabled: true
+    noise_multiplier: 1.1
+    max_grad_norm: 1.0
+    delta: 1.0e-5
+
+aura:
+  enabled: true
+  drift_detector: "ADWIN"
+  adaptation_threshold: 0.05
+  retrain_cooldown_rounds: 2
+
+models:
+  ensemble_weights:
+    pytorch_mlp: 0.4
+    lightgbm: 0.4
+    river_online: 0.2
+  decision_threshold: 0.5
+
+security:
+  jwt_algorithm: "HS256"
+  access_token_expire_minutes: 60
+  audit_log_enabled: true
+
+database:
+  url: "sqlite:///./fedguard.db"
+  echo: false
