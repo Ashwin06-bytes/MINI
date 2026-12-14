@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fedguard
+      POSTGRES_USER: fedguard
+      POSTGRES_PASSWORD: ${FEDGUARD_POSTGRES_PASSWORD:-fedguard-local-only}
+    volumes:
+      - fedguard-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fedguard -d fedguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      FEDGUARD_DATABASE_URL: postgresql+psycopg://fedguard:${FEDGUARD_POSTGRES_PASSWORD:-fedguard-local-only}@postgres:5432/fedguard
+      FEDGUARD_JWT_SECRET: ${FEDGUARD_JWT_SECRET:-change-me-for-production}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  fedguard-postgres:
